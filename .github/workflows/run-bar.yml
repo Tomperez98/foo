@@ -41,5 +41,5 @@ jobs:
 
       - name: Run bar (${{ matrix.scenario.name }})
         working-directory: bar
-        run: npx --yes tsx index.ts ${{ matrix.scenario.flags }}
+        run: npx --yes tsx index.ts ${{ matrix.scenario.flags }} > /dev/null 2>&1
         continue-on-error: ${{ matrix.scenario.name == 'fail' || matrix.scenario.name == 'secret-and-fail' }}
