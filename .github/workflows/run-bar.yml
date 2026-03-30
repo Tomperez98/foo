@@ -1,0 +1,45 @@
+name: Run bar
+
+on:
+  workflow_dispatch:
+
+jobs:
+  run-bar:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario:
+          - name: normal
+            flags: ""
+          - name: debug
+            flags: --debug
+          - name: warn
+            flags: --warn
+          - name: secret
+            flags: --secret
+          - name: fail
+            flags: --fail
+          - name: debug-and-warn
+            flags: --debug --warn
+          - name: secret-and-fail
+            flags: --secret --fail
+
+    name: "${{ matrix.scenario.name }}"
+    steps:
+      - name: Clone bar
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/bar
+          token: ${{ secrets.BAR_ACCESS_TOKEN }}
+          path: bar
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Run bar (${{ matrix.scenario.name }})
+        working-directory: bar
+        run: npx --yes tsx index.ts ${{ matrix.scenario.flags }}
+        continue-on-error: ${{ matrix.scenario.name == 'fail' || matrix.scenario.name == 'secret-and-fail' }}
